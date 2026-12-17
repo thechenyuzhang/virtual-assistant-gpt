@@ -1,36 +1,32 @@
-# ConverGPT · Spoken language practice
+# ConverGPT · When the tutor hears Tuesday
 
-This 2023 experiment treats turn-taking as part of the learning experience. A learner needs to know whether the browser is listening, the tutor is thinking or the reply is ready to hear.
+I built this 2023 voice tutoring experiment around the pause between speaking and hearing a reply. If a learner says “Thursday” and the tutor answers about Tuesday, did the learner make a mistake, or did the system mishear them?
 
-## One phrase, three places to notice an error
+[InteractiveUI](src/components/InteractiveUI.js#L133-L167) submits the transcript when listening stops. It saves the exchange for later turns. Automatic submission keeps conversation moving, but one recognition error can follow the learner into the next turn.
 
-Try a fictional practice line, “Could we meet on Thursday instead?” The transcript, the conversational reply and the audio each offer a different clue about what happened.
+## A fictional repair sequence
 
-1. **Listen.** If the transcript says “Tuesday,” inspect recognition before judging the assistant's reply.
-2. **Respond.** If the text is correct but the reply ignores the changed day, inspect what the conversation component sent.
-3. **Play back.** If the reply is visible but silent, check voice availability and the speech playback path.
+| Stage | What to look for |
+|---|---|
+| Learner says “Could we meet on Thursday instead?” | Compare the spoken day with the transcript on screen. |
+| Transcript reads “Tuesday” | The mismatch happened before a tutor response. Pause any judgment about language ability. |
+| Learner clarifies “I meant Thursday” | Check whether the next written reply reflects the correction. |
+| Reply shows Thursday but stays silent | Inspect voice initialization and playback separately. |
 
-This makes the transcript useful as a diagnostic surface. It also gives the learner a chance to spot a misheard word before interpreting feedback.
+The last two steps describe a test I would run. I would also compare automatic submission with a brief chance to correct the transcript. The tradeoff is the extra pause on every accurate turn. Recognition accuracy, playback reliability and latency remain unmeasured.
 
-## Implementation
-
-Follow `/gpt` in [the router](src/index.js) to [the app](src/App.js). Compare [BetterUI](src/components/BetterUI.js) with [InteractiveUI](src/components/InteractiveUI.js). The text-to-image concept has [separate notes](README-mobius.md).
-
-Start the React client and inspect microphone permission handling before speaking. Use a synthetic phrase and check the browser’s speech-recognition support. Live recognition and model services may send data off device. Never embed a production key in the frontend.
-
-## Run locally
+<details>
+<summary>Compare the two speech interfaces</summary>
 
 ```sh
 npm ci && npm start
 ```
 
-## Prototype scope
+Follow `/gpt` in [the router](src/index.js) to [App](src/App.js). Compare the active [InteractiveUI](src/components/InteractiveUI.js) with [BetterUI](src/components/BetterUI.js), which submits the current transcript alone. [Mobius notes](README-mobius.md) cover a separate text-to-image experiment.
 
-The source includes speech input and playback flows. Browser support, recognition accuracy and response latency require a live session and were not measured.
+Check speech support and microphone permission before testing. A denied permission blocks input. Speech recognition and model services can transmit data off device. Use fictional phrases and keep credentials out of browser builds.
 
-## A small evaluation
-
-Use the same invented phrase with two browser configurations. Record transcription, permission state, response availability and playback success separately. A denied microphone permission should be reported as a blocked input. Counting that case as incorrect pronunciation would misrepresent the learner.
+</details>
 
 [Development journal (archive)](https://github.com/thechenyuzhang/virtual-assistant-gpt/blob/0937c229956e7898d7b8887f62e59348bbbb4436/README.md)
 
